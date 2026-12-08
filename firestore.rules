@@ -1,0 +1,268 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'theme',
+          'notificationsEnabled',
+          'dailySummaryTime',
+          'dashboardWidgets',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'theme',
+          'notificationsEnabled',
+          'dailySummaryTime',
+          'dashboardWidgets',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.theme in ['dark', 'light']
+        && data.notificationsEnabled is bool
+        && data.dailySummaryTime is string
+        && data.dailySummaryTime.size() == 5
+        && data.dailySummaryTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && data.dashboardWidgets is list
+        && data.dashboardWidgets.size() >= 1
+        && data.dashboardWidgets.size() <= 8
+        && data.dashboardWidgets[0] is string
+        && data.dashboardWidgets.hasOnly([
+          'trend_chart',
+          'weekly_progress',
+          'monthly_progress',
+          'today_habits',
+          'category_breakdown',
+          'consistency_matrix'
+        ])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHabit(data, userId, habitId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'title',
+          'category',
+          'frequency',
+          'targetDaysPerWeek',
+          'reminderTime',
+          'reminderEnabled',
+          'accentColor',
+          'archived',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'title',
+          'category',
+          'frequency',
+          'targetDaysPerWeek',
+          'reminderTime',
+          'reminderEnabled',
+          'accentColor',
+          'archived',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == habitId
+        && isValidId(data.id)
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 80
+        && data.category in [
+          'Kesehatan',
+          'Fokus',
+          'Pembelajaran',
+          'Kebugaran',
+          'Mindfulness',
+          'Produktivitas'
+        ]
+        && data.frequency in ['daily', 'weekdays', 'custom']
+        && data.targetDaysPerWeek is int
+        && data.targetDaysPerWeek >= 1
+        && data.targetDaysPerWeek <= 7
+        && data.reminderTime is string
+        && data.reminderTime.size() <= 5
+        && (data.reminderTime == '' || data.reminderTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
+        && data.reminderEnabled is bool
+        && data.accentColor in ['emerald', 'sky', 'amber', 'rose', 'indigo']
+        && data.archived is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHabitLog(data, userId, logId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'habitId',
+          'date',
+          'completed',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'habitId',
+          'date',
+          'completed',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && data.id == logId
+        && isValidId(data.id)
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.habitId is string
+        && isValidId(data.habitId)
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.completed is bool
+        && (!('note' in data) || (data.note is string && data.note.size() <= 240))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['theme', 'notificationsEnabled', 'dailySummaryTime', 'dashboardWidgets', 'updatedAt'])
+        );
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /habits/{habitId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(habitId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(habitId)
+          && isValidHabit(incoming(), userId, habitId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(habitId)
+          && isValidHabit(incoming(), userId, habitId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'category',
+              'frequency',
+              'targetDaysPerWeek',
+              'reminderTime',
+              'reminderEnabled',
+              'accentColor',
+              'archived',
+              'updatedAt'
+            ])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['reminderTime', 'reminderEnabled', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['archived', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(habitId);
+      }
+
+      match /habitLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidHabitLog(incoming(), userId, logId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/habits/$(incoming().habitId));
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(logId)
+          && isValidHabitLog(incoming(), userId, logId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().habitId == existing().habitId
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'note', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+      }
+    }
+  }
+}

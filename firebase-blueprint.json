@@ -1,0 +1,251 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, theme preference, notification settings, and custom dashboard widget layout.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated user ID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name from Google account or user setting.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address (PII, owner-read only).",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Profile avatar URL.",
+          "maxLength": 500
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "description": "Active visual theme."
+        },
+        "notificationsEnabled": {
+          "type": "boolean",
+          "description": "Whether web daily reminders are enabled."
+        },
+        "dailySummaryTime": {
+          "type": "string",
+          "description": "Daily digest reminder time in HH:MM 24h format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "dashboardWidgets": {
+          "type": "array",
+          "description": "Ordered list of enabled custom dashboard widget IDs (max 8)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "theme",
+        "notificationsEnabled",
+        "dailySummaryTime",
+        "dashboardWidgets",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A tracked habit definition owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique habit ID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Owner UID matching parent user document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Habit title.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Kesehatan",
+            "Fokus",
+            "Pembelajaran",
+            "Kebugaran",
+            "Mindfulness",
+            "Produktivitas"
+          ],
+          "description": "Habit category."
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["daily", "weekdays", "custom"],
+          "description": "Target cadence."
+        },
+        "targetDaysPerWeek": {
+          "type": "integer",
+          "description": "Target completions per week (1-7)."
+        },
+        "reminderTime": {
+          "type": "string",
+          "description": "Daily reminder time in HH:MM or empty string.",
+          "maxLength": 5,
+          "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9])?$"
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Whether daily web reminder is active for this habit."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["emerald", "sky", "amber", "rose", "indigo"],
+          "description": "Visual accent token."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Soft-archive status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "category",
+        "frequency",
+        "targetDaysPerWeek",
+        "reminderTime",
+        "reminderEnabled",
+        "accentColor",
+        "archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HabitLog": {
+      "title": "HabitLog",
+      "description": "Daily completion record for a specific habit and date.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Composite log ID ({habitId}_{YYYY-MM-DD}).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Owner UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "habitId": {
+          "type": "string",
+          "description": "Referenced habit ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion state."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short reflection note.",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "habitId",
+        "date",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Authenticated user profile, theme, notification preferences, and custom dashboard configuration."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": {
+        "$ref": "#/entities/Habit"
+      },
+      "description": "User-owned habits subcollection synced in real time."
+    },
+    "/users/{userId}/habitLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/HabitLog"
+      },
+      "description": "User-owned daily habit completion logs synced in real time."
+    }
+  }
+}

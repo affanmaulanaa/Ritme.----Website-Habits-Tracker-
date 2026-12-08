@@ -1,0 +1,8 @@
+{
+  "name": "Remix Ritme — Habit Tracker \u0026 Statistik Produktivitas",
+  "description": "Aplikasi web habit tracker desktop dengan statistik visual, grafik tren kenaikan dan penurunan mingguan/bulanan, pengingat harian web, mode gelap, serta sinkronisasi real-time dengan akun Google.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

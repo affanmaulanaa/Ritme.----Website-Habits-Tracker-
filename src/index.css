@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  .font-display {
+    font-family: "Fraunces", "DM Sans", Georgia, serif;
+    letter-spacing: -0.025em;
+  }
+
+  .ritme-hero-gradient {
+    background: linear-gradient(125deg, #2B2118 0%, #8E3F1B 55%, #C47129 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes ritme-view-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ritme-flame-dormant {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.03) translate3d(0, -0.5px, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes ritme-flame-ignite {
+  0% {
+    transform: scale(0.76) translate3d(0, 3px, 0);
+    opacity: 0.35;
+  }
+  65% {
+    transform: scale(1.05) translate3d(0, -1px, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes ritme-flame-sway {
+  0%, 100% {
+    transform: scale3d(1, 1, 1) rotate(0deg) translate3d(0, 0, 0);
+  }
+  25% {
+    transform: scale3d(0.97, 1.045, 1) rotate(-1.5deg) translate3d(-0.3px, -0.4px, 0);
+  }
+  50% {
+    transform: scale3d(1.02, 0.985, 1) rotate(0.4deg) translate3d(0.1px, 0.15px, 0);
+  }
+  75% {
+    transform: scale3d(0.98, 1.035, 1) rotate(1.4deg) translate3d(0.3px, -0.3px, 0);
+  }
+}
+
+@keyframes ritme-tongue-left {
+  0%, 100% {
+    transform: scale3d(1, 0.96, 1) skewX(0deg) translate3d(0, 0, 0);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scale3d(0.98, 1.09, 1) skewX(-3.5deg) translate3d(-0.2px, -0.9px, 0);
+    opacity: 0.96;
+  }
+}
+
+@keyframes ritme-tongue-right {
+  0%, 100% {
+    transform: scale3d(1, 1.03, 1) skewX(0deg) translate3d(0, 0, 0);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale3d(0.98, 0.93, 1) skewX(3.5deg) translate3d(0.2px, -0.6px, 0);
+    opacity: 0.95;
+  }
+}
+
+@keyframes ritme-flame-core {
+  0%, 100% {
+    transform: scale3d(1.01, 0.97, 1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale3d(0.95, 1.06, 1);
+    opacity: 1;
+  }
+}
+
+@keyframes ritme-aura-breathe {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.52;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.85;
+  }
+}
+
+@keyframes ritme-ember-float-a {
+  0% {
+    transform: translate3d(0, 3px, 0) scale(0.55);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.92;
+  }
+  70% {
+    transform: translate3d(-2px, -5px, 0) scale(0.95);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(-3.5px, -10px, 0) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes ritme-ember-float-b {
+  0% {
+    transform: translate3d(0, 3px, 0) scale(0.5);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.92;
+  }
+  75% {
+    transform: translate3d(2.2px, -5.5px, 0) scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(3.2px, -10.5px, 0) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.ritme-view-enter {
+  animation: ritme-view-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ritme-flame-dormant {
+  transform-origin: 50% 72%;
+  animation: ritme-flame-dormant 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ritme-flame-ignite {
+  transform-origin: 50% 80%;
+  animation: ritme-flame-ignite 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ritme-flame-active {
+  transform-origin: 50% 84%;
+  animation: ritme-flame-sway 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ritme-flame-tongue-l {
+  transform-origin: 42% 82%;
+  animation: ritme-tongue-left 2.0s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ritme-flame-tongue-r {
+  transform-origin: 58% 82%;
+  animation: ritme-tongue-right 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ritme-flame-inner {
+  transform-origin: 50% 84%;
+  animation: ritme-flame-core 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ritme-flame-aura {
+  transform-origin: 50% 62%;
+  animation: ritme-aura-breathe 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ritme-ember-a {
+  animation: ritme-ember-float-a 2.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ritme-ember-b {
+  animation: ritme-ember-float-b 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.65s infinite;
+}
+
+.ritme-ember-c {
+  animation: ritme-ember-float-a 2.9s cubic-bezier(0.22, 1, 0.36, 1) 1.2s infinite;
+}
+
+/* Warm Cream Kecoklatan & Liquid Glass Surfaces */
+.ritme-ambient-backdrop {
+  background-color: #EFE5D5;
+  background-image:
+    radial-gradient(62% 48% at 14% 8%, rgba(168, 108, 62, 0.13) 0%, rgba(168, 108, 62, 0) 70%),
+    radial-gradient(52% 44% at 88% 14%, rgba(196, 146, 94, 0.11) 0%, rgba(196, 146, 94, 0) 68%),
+    radial-gradient(56% 48% at 72% 86%, rgba(62, 128, 92, 0.06) 0%, rgba(62, 128, 92, 0) 72%);
+}
+
+.ritme-liquid-glass {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 250, 242, 0.82) 0%,
+    rgba(247, 238, 224, 0.72) 52%,
+    rgba(255, 249, 240, 0.78) 100%
+  );
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgba(255, 252, 245, 0.88);
+  box-shadow:
+    0 14px 36px -10px rgba(62, 42, 24, 0.13),
+    0 4px 12px -2px rgba(62, 42, 24, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(138, 108, 82, 0.12);
+}
+
+.ritme-liquid-glass-subtle {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 251, 245, 0.86) 0%,
+    rgba(248, 240, 227, 0.76) 100%
+  );
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  border: 1px solid rgba(255, 252, 245, 0.92);
+  box-shadow:
+    0 6px 22px -8px rgba(62, 42, 24, 0.08),
+    0 1px 3px rgba(62, 42, 24, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.ritme-liquid-lens {
+  background: linear-gradient(
+    170deg,
+    rgba(255, 253, 248, 0.98) 0%,
+    rgba(252, 246, 236, 0.88) 55%,
+    rgba(245, 235, 220, 0.94) 100%
+  );
+  backdrop-filter: blur(14px) saturate(175%);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 6px 16px -4px rgba(138, 75, 36, 0.16),
+    0 2px 6px rgba(62, 42, 24, 0.08),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(138, 108, 82, 0.14);
+}
+
+@keyframes ritme-chart-beacon {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  75% {
+    transform: scale(2.25);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.25);
+    opacity: 0;
+  }
+}
+
+.ritme-chart-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ritme-chart-beacon 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ritme-view-enter,
+  .ritme-flame-dormant,
+  .ritme-flame-ignite,
+  .ritme-flame-active,
+  .ritme-flame-tongue-l,
+  .ritme-flame-tongue-r,
+  .ritme-flame-inner,
+  .ritme-flame-aura,
+  .ritme-ember-a,
+  .ritme-ember-b,
+  .ritme-ember-c,
+  .ritme-chart-beacon {
+    animation: none !important;
+  }
+}
+
